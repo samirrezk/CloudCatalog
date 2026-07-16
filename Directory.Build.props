@@ -1,0 +1,55 @@
+<Project>
+  <PropertyGroup>
+    <!--
+      ┌─────────────────────────────────────────────────────────────────┐
+      │  AutoCAD / Civil 3D installation roots                          │
+      │                                                                 │
+      │  AutoCADRoot8  →  Civil 3D 2025 (R25.0) or 2026 (R25.1)       │
+      │                   Both run on .NET 8                            │
+      │  AutoCADRoot10 →  Civil 3D 2027 (R26.0)                        │
+      │                   Runs on .NET 10                               │
+      │                                                                 │
+      │  Detection prefers the oldest installed version so the compiled  │
+      │  DLL targets the lowest common API surface.                     │
+      │                                                                 │
+      │  Override from the command line:                                │
+      │    dotnet build -p:AutoCADRoot8="C:\...\AutoCAD 2025"          │
+      │    dotnet build -p:AutoCADRoot10="C:\...\AutoCAD 2027"         │
+      └─────────────────────────────────────────────────────────────────┘
+    -->
+
+    <!-- .NET 8 root: prefer 2025, fall back to 2026 -->
+    <AutoCADRoot8 Condition="'$(AutoCADRoot8)' == '' AND Exists('C:\Program Files\Autodesk\AutoCAD 2025')">C:\Program Files\Autodesk\AutoCAD 2025</AutoCADRoot8>
+    <AutoCADRoot8 Condition="'$(AutoCADRoot8)' == '' AND Exists('C:\Program Files\Autodesk\AutoCAD 2026')">C:\Program Files\Autodesk\AutoCAD 2026</AutoCADRoot8>
+    <AutoCADRoot8 Condition="'$(AutoCADRoot8)' == ''">C:\Program Files\Autodesk\AutoCAD 2026</AutoCADRoot8>
+
+    <!-- .NET 10 root: Civil 3D 2027 -->
+    <AutoCADRoot10 Condition="'$(AutoCADRoot10)' == '' AND Exists('C:\Program Files\Autodesk\AutoCAD 2027')">C:\Program Files\Autodesk\AutoCAD 2027</AutoCADRoot10>
+    <AutoCADRoot10 Condition="'$(AutoCADRoot10)' == ''">C:\Program Files\Autodesk\AutoCAD 2027</AutoCADRoot10>
+
+    <!-- Backward-compat alias (used by any existing scripts that reference AutoCADRoot) -->
+    <AutoCADRoot>$(AutoCADRoot8)</AutoCADRoot>
+
+    <AutoCADC3DRoot8>$(AutoCADRoot8)\C3D</AutoCADC3DRoot8>
+    <AutoCADC3DRoot10>$(AutoCADRoot10)\C3D</AutoCADC3DRoot10>
+    <!-- Keep existing property name for scripts that use AutoCADC3DRoot -->
+    <AutoCADC3DRoot>$(AutoCADC3DRoot8)</AutoCADC3DRoot>
+
+    <!--
+      ┌─────────────────────────────────────────────────────────────────┐
+      │  .NET 10 / Civil 3D 2027 opt-in                                 │
+      │                                                                 │
+      │  Set IncludeNet10=true to also compile a net10.0-windows DLL   │
+      │  for the Civil 3D 2027 bundle component.  Requires the .NET 10  │
+      │  SDK to be installed.                                           │
+      │                                                                 │
+      │    dotnet build -p:IncludeNet10=true                            │
+      └─────────────────────────────────────────────────────────────────┘
+    -->
+    <IncludeNet10 Condition="'$(IncludeNet10)' == ''">false</IncludeNet10>
+
+    <!-- Bundle paths -->
+    <BundleRoot>$(MSBuildThisFileDirectory)bundle\CloudCatalog.bundle</BundleRoot>
+    <BundleContents>$(BundleRoot)\Contents</BundleContents>
+  </PropertyGroup>
+</Project>

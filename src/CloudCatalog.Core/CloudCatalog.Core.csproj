@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Authors>Samir Rezk</Authors>
+    <Company>Autodesk, Inc.</Company>
+    <Copyright> -- </Copyright>
+    <!-- Single-target when .NET 10 SDK is not available; multi-target when opted in. -->
+    <TargetFramework Condition="'$(IncludeNet10)' != 'true'">net8.0-windows</TargetFramework>
+    <TargetFrameworks Condition="'$(IncludeNet10)' == 'true'">net8.0-windows;net10.0-windows</TargetFrameworks>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>CloudCatalog.Core</RootNamespace>
+    <AssemblyName>CloudCatalog.Core</AssemblyName>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+
+</Project>

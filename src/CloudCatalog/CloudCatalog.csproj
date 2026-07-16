@@ -1,0 +1,106 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Authors>Samir Rezk</Authors>
+    <Company>Autodesk, Inc.</Company>
+    <Copyright> -- </Copyright>
+
+    <!--
+      Single-target (net8.0-windows) by default.
+      Pass -p:IncludeNet10=true to also build net10.0-windows for Civil 3D 2027.
+      Requires the .NET 10 SDK to be installed.
+    -->
+    <TargetFramework Condition="'$(IncludeNet10)' != 'true'">net8.0-windows</TargetFramework>
+    <TargetFrameworks Condition="'$(IncludeNet10)' == 'true'">net8.0-windows;net10.0-windows</TargetFrameworks>
+
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <PlatformTarget>x64</PlatformTarget>
+    <Platforms>x64</Platforms>
+    <RootNamespace>CloudCatalog</RootNamespace>
+    <AssemblyName>CloudCatalog</AssemblyName>
+    <LangVersion>latest</LangVersion>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+
+    <!--
+      MSB3277: AutoCAD managed DLLs carry transitive references to older inbox assemblies
+      (Microsoft.VisualBasic, System.Drawing, WindowsBase) that conflict with the versions
+      provided by the active TFM.  MSBuild resolves these correctly; the warnings are benign
+      for an in-process plugin where no app.config binding redirects apply.
+      MSBuildWarningsAsMessages demotes them to low-verbosity messages.
+    -->
+    <MSBuildWarningsAsMessages>$(MSBuildWarningsAsMessages);MSB3277</MSBuildWarningsAsMessages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CloudCatalog.Core\CloudCatalog.Core.csproj" />
+  </ItemGroup>
+
+  <!--
+    Civil 3D 2025 / 2026  (.NET 8, R25.0 / R25.1)
+    References the DLLs detected under AutoCADRoot8.
+  -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net8.0-windows'">
+    <Reference Include="accoremgd">
+      <HintPath>$(AutoCADRoot8)\accoremgd.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="acdbmgd">
+      <HintPath>$(AutoCADRoot8)\acdbmgd.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="acmgd">
+      <HintPath>$(AutoCADRoot8)\acmgd.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="AeccDbMgd">
+      <HintPath>$(AutoCADC3DRoot8)\AeccDbMgd.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <!--
+    Civil 3D 2027  (.NET 10, R26.0)
+    References the DLLs detected under AutoCADRoot10.
+    The plugin uses only stable AutoCAD Core APIs so the API surface is
+    identical to the .NET 8 DLLs above.
+  -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0-windows'">
+    <Reference Include="accoremgd">
+      <HintPath>$(AutoCADRoot10)\accoremgd.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="acdbmgd">
+      <HintPath>$(AutoCADRoot10)\acdbmgd.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="acmgd">
+      <HintPath>$(AutoCADRoot10)\acmgd.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="AeccDbMgd">
+      <HintPath>$(AutoCADC3DRoot10)\AeccDbMgd.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <!--
+    Deploy the compiled DLL into a TFM-specific subfolder inside the bundle:
+      Contents/net8/   ← loaded by Civil 3D 2025 and 2026  (.NET 8)
+      Contents/net10/  ← loaded by Civil 3D 2027            (.NET 10)
+
+    The Condition="'$(TargetFramework)' != ''" guard skips the outer
+    multi-target build pass where TargetPath is not yet defined.
+  -->
+  <Target Name="DeployBundle" AfterTargets="Build" Condition="'$(TargetFramework)' != ''">
+    <PropertyGroup>
+      <_TfmFolder Condition="'$(TargetFramework)' == 'net10.0-windows'">net10</_TfmFolder>
+      <_TfmFolder Condition="'$(_TfmFolder)' == ''">net8</_TfmFolder>
+      <_DeployDir>$(BundleContents)\$(_TfmFolder)</_DeployDir>
+    </PropertyGroup>
+    <MakeDir Directories="$(_DeployDir)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(_DeployDir)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="$(TargetDir)CloudCatalog.Core.dll" DestinationFolder="$(_DeployDir)" SkipUnchangedFiles="true" />
+  </Target>
+
+</Project>

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ApplicationPackage
+  SchemaVersion="1.0"
+  AppVersion="1.0.0"
+  Author="Samir Rezk"
+  ProductCode="{8F4E2A10-9C3D-4B5E-A1F2-7D8E9C0B4A6F}"
+  UpgradeCode="{1C7B9E42-5D6F-4A8B-9E0C-3F2A1B8D7E4C}"
+  Name="CloudCatalog"
+  Description="Extend AutoCAD Connected Support Files (Project-Aware) to support Civil 3D Pipe and Pressure Networks in Autodesk Forma">
+
+  <CompanyDetails
+    Name="Samir Rezk"
+    Url=""
+    Email="samir.rezk@autodesk.com" />
+
+  <Components Description="Civil 3D 2025">
+    <RuntimeRequirements
+      Platform="Civil3D"
+      SeriesMin="R25.0"
+      SeriesMax="R25.0"
+      OS="Win64" />
+    <ComponentEntry
+      AppName="CloudCatalog"
+      ModuleName="./Contents/net8/CloudCatalog.dll"
+      LoadOnAutoCADStartup="True"
+      LoadOnRequest="False">
+      <AssemblyMappings>
+        <AssemblyMappingFolder Path="./Contents/net8" />
+      </AssemblyMappings>
+    </ComponentEntry>
+  </Components>
+
+  <Components Description="Civil 3D 2026">
+    <RuntimeRequirements
+      Platform="Civil3D"
+      SeriesMin="R25.1"
+      SeriesMax="R25.1"
+      OS="Win64" />
+    <ComponentEntry
+      AppName="CloudCatalog"
+      ModuleName="./Contents/net8/CloudCatalog.dll"
+      LoadOnAutoCADStartup="True"
+      LoadOnRequest="False">
+      <AssemblyMappings>
+        <AssemblyMappingFolder Path="./Contents/net8" />
+      </AssemblyMappings>
+    </ComponentEntry>
+  </Components>
+
+  <Components Description="Civil 3D 2027">
+    <RuntimeRequirements
+      Platform="Civil3D"
+      SeriesMin="R26.0"
+      SeriesMax="R26.0"
+      OS="Win64" />
+    <ComponentEntry
+      AppName="CloudCatalog"
+      ModuleName="./Contents/net10/CloudCatalog.dll"
+      LoadOnAutoCADStartup="True"
+      LoadOnRequest="False">
+      <AssemblyMappings>
+        <AssemblyMappingFolder Path="./Contents/net10" />
+      </AssemblyMappings>
+    </ComponentEntry>
+  </Components>
+
+</ApplicationPackage>

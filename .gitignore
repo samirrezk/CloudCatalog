@@ -1,0 +1,15 @@
+# Build output
+**/bin/
+**/obj/
+
+# Published bundle binaries (PackageContents.xml is source)
+bundle/CloudCatalog.bundle/Contents/
+
+# IDE
+.vs/
+*.user
+*.suo
+
+# OS
+Thumbs.db
+Desktop.ini
